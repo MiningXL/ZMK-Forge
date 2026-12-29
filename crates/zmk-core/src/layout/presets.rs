@@ -122,85 +122,63 @@ fn reindex(mut keys: Vec<KeyGeometry>) -> Vec<KeyGeometry> {
     keys
 }
 
+/// Appends left thumb keys and their exact mirrored right counterparts pivoted around each key center.
+fn push_mirrored_thumbs(
+    keys: &mut Vec<KeyGeometry>,
+    cols_per_half: usize,
+    gap: f32,
+    left_thumbs: &[(f32, f32, f32, f32, f32)],
+) {
+    let center_x = cols_per_half as f32 + gap * 0.5;
+    for &(x, y, w, h, r_deg) in left_thumbs {
+        keys.push(KeyGeometry {
+            index: 0,
+            x,
+            y,
+            w,
+            h,
+            r_deg,
+            rx: x + w * 0.5,
+            ry: y + h * 0.5,
+            half: Some(SplitHalf::Left),
+        });
+    }
+    for &(x, y, w, h, r_deg) in left_thumbs.iter().rev() {
+        let mx = 2.0 * center_x - (x + w);
+        keys.push(KeyGeometry {
+            index: 0,
+            x: mx,
+            y,
+            w,
+            h,
+            r_deg: -r_deg,
+            rx: mx + w * 0.5,
+            ry: y + h * 0.5,
+            half: Some(SplitHalf::Right),
+        });
+    }
+}
+
 /// Corne 42-key (3x6+3) split layout with rotated thumb clusters matching standard crkbd geometry.
 pub fn corne_42() -> PhysicalLayout {
     let stagger = [0.35, 0.35, 0.15, 0.0, 0.15, 0.25];
-    let gap = 2.0;
+    let gap = 3.2;
     let (left, right) = split_col_stagger_rows(6, 3, &stagger, gap);
     let mut keys = Vec::with_capacity(42);
     for r in 0..3 {
         keys.extend_from_slice(&left[r * 6..(r + 1) * 6]);
         keys.extend_from_slice(&right[r * 6..(r + 1) * 6]);
     }
-    let rx_base = 6.0 + gap;
-    // Left thumb cluster (3 keys, fanned clockwise)
-    keys.push(KeyGeometry {
-        index: 0,
-        x: 3.55,
-        y: 3.25,
-        w: 1.0,
-        h: 1.0,
-        r_deg: 0.0,
-        rx: 3.55,
-        ry: 3.25,
-        half: Some(SplitHalf::Left),
-    });
-    keys.push(KeyGeometry {
-        index: 0,
-        x: 4.65,
-        y: 3.4,
-        w: 1.0,
-        h: 1.0,
-        r_deg: 15.0,
-        rx: 4.65,
-        ry: 3.4,
-        half: Some(SplitHalf::Left),
-    });
-    keys.push(KeyGeometry {
-        index: 0,
-        x: 5.75,
-        y: 3.65,
-        w: 1.0,
-        h: 1.5,
-        r_deg: 30.0,
-        rx: 5.75,
-        ry: 3.65,
-        half: Some(SplitHalf::Left),
-    });
-    // Right thumb cluster (mirrored, fanned counter-clockwise)
-    keys.push(KeyGeometry {
-        index: 0,
-        x: rx_base - 0.75,
-        y: 3.65,
-        w: 1.0,
-        h: 1.5,
-        r_deg: -30.0,
-        rx: rx_base + 0.25,
-        ry: 3.65,
-        half: Some(SplitHalf::Right),
-    });
-    keys.push(KeyGeometry {
-        index: 0,
-        x: rx_base + 0.35,
-        y: 3.4,
-        w: 1.0,
-        h: 1.0,
-        r_deg: -15.0,
-        rx: rx_base + 1.35,
-        ry: 3.4,
-        half: Some(SplitHalf::Right),
-    });
-    keys.push(KeyGeometry {
-        index: 0,
-        x: rx_base + 1.45,
-        y: 3.25,
-        w: 1.0,
-        h: 1.0,
-        r_deg: 0.0,
-        rx: rx_base + 1.45,
-        ry: 3.25,
-        half: Some(SplitHalf::Right),
-    });
+    push_mirrored_thumbs(
+        &mut keys,
+        6,
+        gap,
+        &[
+            (3.50, 3.35, 1.0, 1.0, 0.0),
+            (4.68, 3.48, 1.0, 1.0, 12.0),
+            (5.92, 3.74, 1.0, 1.5, 24.0),
+        ],
+    );
 
     PhysicalLayout {
         name: "Corne 42".to_string(),
@@ -212,80 +190,23 @@ pub fn corne_42() -> PhysicalLayout {
 /// Corne 36-key (3x5+3) split layout.
 pub fn corne_36() -> PhysicalLayout {
     let stagger = [0.35, 0.15, 0.0, 0.15, 0.25];
-    let gap = 2.0;
+    let gap = 3.2;
     let (left, right) = split_col_stagger_rows(5, 3, &stagger, gap);
     let mut keys = Vec::with_capacity(36);
     for r in 0..3 {
         keys.extend_from_slice(&left[r * 5..(r + 1) * 5]);
         keys.extend_from_slice(&right[r * 5..(r + 1) * 5]);
     }
-    let rx_base = 5.0 + gap;
-    keys.push(KeyGeometry {
-        index: 0,
-        x: 2.55,
-        y: 3.25,
-        w: 1.0,
-        h: 1.0,
-        r_deg: 0.0,
-        rx: 2.55,
-        ry: 3.25,
-        half: Some(SplitHalf::Left),
-    });
-    keys.push(KeyGeometry {
-        index: 0,
-        x: 3.65,
-        y: 3.4,
-        w: 1.0,
-        h: 1.0,
-        r_deg: 15.0,
-        rx: 3.65,
-        ry: 3.4,
-        half: Some(SplitHalf::Left),
-    });
-    keys.push(KeyGeometry {
-        index: 0,
-        x: 4.75,
-        y: 3.65,
-        w: 1.0,
-        h: 1.5,
-        r_deg: 30.0,
-        rx: 4.75,
-        ry: 3.65,
-        half: Some(SplitHalf::Left),
-    });
-    keys.push(KeyGeometry {
-        index: 0,
-        x: rx_base - 0.75,
-        y: 3.65,
-        w: 1.0,
-        h: 1.5,
-        r_deg: -30.0,
-        rx: rx_base + 0.25,
-        ry: 3.65,
-        half: Some(SplitHalf::Right),
-    });
-    keys.push(KeyGeometry {
-        index: 0,
-        x: rx_base + 0.35,
-        y: 3.4,
-        w: 1.0,
-        h: 1.0,
-        r_deg: -15.0,
-        rx: rx_base + 1.35,
-        ry: 3.4,
-        half: Some(SplitHalf::Right),
-    });
-    keys.push(KeyGeometry {
-        index: 0,
-        x: rx_base + 1.45,
-        y: 3.25,
-        w: 1.0,
-        h: 1.0,
-        r_deg: 0.0,
-        rx: rx_base + 1.45,
-        ry: 3.25,
-        half: Some(SplitHalf::Right),
-    });
+    push_mirrored_thumbs(
+        &mut keys,
+        5,
+        gap,
+        &[
+            (2.50, 3.35, 1.0, 1.0, 0.0),
+            (3.68, 3.48, 1.0, 1.0, 12.0),
+            (4.92, 3.74, 1.0, 1.5, 24.0),
+        ],
+    );
 
     PhysicalLayout {
         name: "Corne 36".to_string(),
@@ -297,58 +218,19 @@ pub fn corne_36() -> PhysicalLayout {
 /// Ferris Sweep 34-key (3x5+2) split layout.
 pub fn sweep_34() -> PhysicalLayout {
     let stagger = [0.6, 0.35, 0.0, 0.15, 0.3];
-    let gap = 2.0;
+    let gap = 3.0;
     let (left, right) = split_col_stagger_rows(5, 3, &stagger, gap);
     let mut keys = Vec::with_capacity(34);
     for r in 0..3 {
         keys.extend_from_slice(&left[r * 5..(r + 1) * 5]);
         keys.extend_from_slice(&right[r * 5..(r + 1) * 5]);
     }
-    let rx_base = 5.0 + gap;
-    keys.push(KeyGeometry {
-        index: 0,
-        x: 3.6,
-        y: 3.45,
-        w: 1.0,
-        h: 1.0,
-        r_deg: 12.0,
-        rx: 3.6,
-        ry: 3.45,
-        half: Some(SplitHalf::Left),
-    });
-    keys.push(KeyGeometry {
-        index: 0,
-        x: 4.75,
-        y: 3.7,
-        w: 1.0,
-        h: 1.0,
-        r_deg: 24.0,
-        rx: 4.75,
-        ry: 3.7,
-        half: Some(SplitHalf::Left),
-    });
-    keys.push(KeyGeometry {
-        index: 0,
-        x: rx_base - 0.75,
-        y: 3.7,
-        w: 1.0,
-        h: 1.0,
-        r_deg: -24.0,
-        rx: rx_base + 0.25,
-        ry: 3.7,
-        half: Some(SplitHalf::Right),
-    });
-    keys.push(KeyGeometry {
-        index: 0,
-        x: rx_base + 0.4,
-        y: 3.45,
-        w: 1.0,
-        h: 1.0,
-        r_deg: -12.0,
-        rx: rx_base + 1.4,
-        ry: 3.45,
-        half: Some(SplitHalf::Right),
-    });
+    push_mirrored_thumbs(
+        &mut keys,
+        5,
+        gap,
+        &[(3.65, 3.55, 1.0, 1.0, 12.0), (4.85, 3.85, 1.0, 1.0, 24.0)],
+    );
 
     PhysicalLayout {
         name: "Sweep 34".to_string(),
@@ -360,7 +242,8 @@ pub fn sweep_34() -> PhysicalLayout {
 /// Lily58 58-key split layout.
 pub fn lily58() -> PhysicalLayout {
     let stagger = [0.4, 0.4, 0.15, 0.0, 0.15, 0.3];
-    let gap = 2.6;
+    let gap = 3.6;
+    let center_x = 6.0 + gap * 0.5;
     let (left, right) = split_col_stagger_rows(6, 4, &stagger, gap);
     let mut keys = Vec::with_capacity(58);
     for r in 0..3 {
@@ -370,55 +253,40 @@ pub fn lily58() -> PhysicalLayout {
     keys.extend_from_slice(&left[18..24]);
     keys.push(KeyGeometry {
         index: 0,
-        x: 6.1,
-        y: 3.3,
+        x: 6.15,
+        y: 3.30,
         w: 1.0,
         h: 1.0,
         r_deg: 0.0,
-        rx: 6.1,
-        ry: 3.3,
+        rx: 6.65,
+        ry: 3.80,
         half: Some(SplitHalf::Left),
     });
+    let extra_rx = 2.0 * center_x - 7.15;
     keys.push(KeyGeometry {
         index: 0,
-        x: 6.1 + gap - 1.2,
-        y: 3.3,
+        x: extra_rx,
+        y: 3.30,
         w: 1.0,
         h: 1.0,
         r_deg: 0.0,
-        rx: 6.1 + gap - 1.2,
-        ry: 3.3,
+        rx: extra_rx + 0.5,
+        ry: 3.80,
         half: Some(SplitHalf::Right),
     });
     keys.extend_from_slice(&right[18..24]);
-    // 4 thumbs per side
-    for i in 0..4 {
-        keys.push(KeyGeometry {
-            index: 0,
-            x: 2.5 + i as f32 * 1.1,
-            y: 4.5 + (if i == 3 { 0.1 } else { 0.0 }),
-            w: 1.0,
-            h: if i == 3 { 1.4 } else { 1.0 },
-            r_deg: if i == 3 { 20.0 } else { 0.0 },
-            rx: 2.5 + i as f32 * 1.1,
-            ry: 4.5,
-            half: Some(SplitHalf::Left),
-        });
-    }
-    let rx_base = 6.0 + gap;
-    for i in 0..4 {
-        keys.push(KeyGeometry {
-            index: 0,
-            x: rx_base - 0.8 + i as f32 * 1.1,
-            y: 4.5 + (if i == 0 { 0.1 } else { 0.0 }),
-            w: 1.0,
-            h: if i == 0 { 1.4 } else { 1.0 },
-            r_deg: if i == 0 { -20.0 } else { 0.0 },
-            rx: rx_base + 0.2 + i as f32 * 1.1,
-            ry: 4.5,
-            half: Some(SplitHalf::Right),
-        });
-    }
+    push_mirrored_thumbs(
+        &mut keys,
+        6,
+        gap,
+        &[
+            (2.40, 4.55, 1.0, 1.0, 0.0),
+            (3.50, 4.55, 1.0, 1.0, 0.0),
+            (4.60, 4.55, 1.0, 1.0, 0.0),
+            (5.90, 4.65, 1.0, 1.5, 20.0),
+        ],
+    );
+
     PhysicalLayout {
         name: "Lily58".to_string(),
         source: LayoutSource::BuiltInPreset("Lily58".to_string()),
@@ -437,45 +305,28 @@ pub fn sofle_58() -> PhysicalLayout {
 /// Kyria 50-key split layout.
 pub fn kyria_50() -> PhysicalLayout {
     let stagger = [0.65, 0.55, 0.25, 0.0, 0.2, 0.35];
-    let gap = 2.4;
+    let gap = 4.0;
     let (left, right) = split_col_stagger_rows(6, 3, &stagger, gap);
     let mut keys = Vec::with_capacity(50);
     for r in 0..3 {
         keys.extend_from_slice(&left[r * 6..(r + 1) * 6]);
         keys.extend_from_slice(&right[r * 6..(r + 1) * 6]);
     }
-    // 7 bottom/thumb keys per side
-    for i in 0..7 {
-        let x = 2.0 + i as f32 * 1.05;
-        let y = 3.6 + if i >= 4 { 0.25 } else { 0.0 };
-        keys.push(KeyGeometry {
-            index: 0,
-            x,
-            y,
-            w: 1.0,
-            h: 1.0,
-            r_deg: if i >= 5 { 15.0 } else { 0.0 },
-            rx: x,
-            ry: y,
-            half: Some(SplitHalf::Left),
-        });
-    }
-    let rx_base = 6.0 + gap;
-    for i in 0..7 {
-        let x = rx_base - 1.3 + i as f32 * 1.05;
-        let y = 3.6 + if i <= 2 { 0.25 } else { 0.0 };
-        keys.push(KeyGeometry {
-            index: 0,
-            x,
-            y,
-            w: 1.0,
-            h: 1.0,
-            r_deg: if i <= 1 { -15.0 } else { 0.0 },
-            rx: x + 1.0,
-            ry: y,
-            half: Some(SplitHalf::Right),
-        });
-    }
+    push_mirrored_thumbs(
+        &mut keys,
+        6,
+        gap,
+        &[
+            (1.60, 3.80, 1.0, 1.0, 0.0),
+            (2.65, 3.70, 1.0, 1.0, 0.0),
+            (3.70, 3.65, 1.0, 1.0, 0.0),
+            (4.88, 3.74, 1.0, 1.0, 10.0),
+            (6.05, 4.02, 1.0, 1.0, 20.0),
+            (4.68, 4.86, 1.0, 1.0, 10.0),
+            (5.85, 5.14, 1.0, 1.0, 20.0),
+        ],
+    );
+
     PhysicalLayout {
         name: "Kyria 50".to_string(),
         source: LayoutSource::BuiltInPreset("Kyria 50".to_string()),

@@ -262,3 +262,48 @@ fn hid_encoding_and_legends_round_trip() {
         ("Lower".to_string(), Some("MO".to_string()))
     );
 }
+
+#[test]
+fn all_builtin_presets_have_no_overlapping_keys() {
+    use zmk_core::layout::presets::{PRESET_LIST, preset_by_id};
+
+    fn polygons_overlap(a: &[(f32, f32); 4], b: &[(f32, f32); 4], eps: f32) -> bool {
+        for poly in [a, b] {
+            for i in 0..4 {
+                let p1 = poly[i];
+                let p2 = poly[(i + 1) % 4];
+                let ax = -(p2.1 - p1.1);
+                let ay = p2.0 - p1.0;
+                let (mut min_a, mut max_a) = (f32::INFINITY, f32::NEG_INFINITY);
+                let (mut min_b, mut max_b) = (f32::INFINITY, f32::NEG_INFINITY);
+                for p in a {
+                    let proj = p.0 * ax + p.1 * ay;
+                    min_a = min_a.min(proj);
+                    max_a = max_a.max(proj);
+                }
+                for p in b {
+                    let proj = p.0 * ax + p.1 * ay;
+                    min_b = min_b.min(proj);
+                    max_b = max_b.max(proj);
+                }
+                if max_a <= min_b + eps || max_b <= min_a + eps {
+                    return false;
+                }
+            }
+        }
+        true
+    }
+
+    for &(id, _) in PRESET_LIST {
+        let layout = preset_by_id(id).expect("preset exists");
+        let polys: Vec<_> = layout.keys.iter().map(|k| k.corners()).collect();
+        for i in 0..polys.len() {
+            for j in (i + 1)..polys.len() {
+                assert!(
+                    !polygons_overlap(&polys[i], &polys[j], 1e-3),
+                    "preset '{id}' has overlapping keys {i} and {j}"
+                );
+            }
+        }
+    }
+}
