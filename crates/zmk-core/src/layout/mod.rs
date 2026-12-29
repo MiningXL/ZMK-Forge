@@ -180,12 +180,11 @@ pub fn resolve_layout(
         for dtsi_file in &r.dtsi_files {
             if let Some(layout) = dtsi::parse_physical_layout_dtsi(
                 &dtsi_file.content,
-                &dtsi_file
+                dtsi_file
                     .path
                     .file_name()
                     .and_then(|n| n.to_str())
-                    .unwrap_or("layout.dtsi")
-                    .to_string(),
+                    .unwrap_or("layout.dtsi"),
             ) {
                 return layout;
             }

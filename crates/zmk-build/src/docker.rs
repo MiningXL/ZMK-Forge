@@ -147,7 +147,11 @@ pub fn run_docker_build(
         });
         emit(BuildEvent::LogLine {
             stream: LogStream::System,
-            text: format!("=== {} target: {name} ({}) ===", runtime.label(), target.board),
+            text: format!(
+                "=== {} target: {name} ({}) ===",
+                runtime.label(),
+                target.board
+            ),
         });
 
         let args = build_docker_args(

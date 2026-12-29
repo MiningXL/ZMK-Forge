@@ -106,11 +106,7 @@ impl KconfigDoc {
         let lines: Vec<String> = self
             .source
             .lines()
-            .filter(|l| {
-                parse_kconfig_line(l)
-                    .map(|(k, _)| k != key)
-                    .unwrap_or(true)
-            })
+            .filter(|l| parse_kconfig_line(l).map(|(k, _)| k != key).unwrap_or(true))
             .map(ToString::to_string)
             .collect();
         let mut updated = lines.join("\n");

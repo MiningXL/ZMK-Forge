@@ -82,5 +82,8 @@ fn mock_studio_worker_flow_and_lossless_export() {
     let changed = export_studio_to_keymap(&saved, doc).unwrap();
     assert!(changed > 0);
     assert_eq!(doc.layers[0].bindings[1].to_dts(), "&kp X");
-    assert!(doc.source.contains("/* Balanced home-row mods for split ergonomics */"));
+    assert!(
+        doc.source
+            .contains("/* Balanced home-row mods for split ergonomics */")
+    );
 }

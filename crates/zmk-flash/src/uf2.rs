@@ -156,7 +156,11 @@ pub fn scan_unmounted_bootloaders() -> Vec<UnmountedBootloader> {
         };
         let mut found = Vec::new();
         for dev in &parsed.blockdevices {
-            collect_unmounted(dev, dev.rm || dev.tran.as_deref() == Some("usb"), &mut found);
+            collect_unmounted(
+                dev,
+                dev.rm || dev.tran.as_deref() == Some("usb"),
+                &mut found,
+            );
         }
         found
     }

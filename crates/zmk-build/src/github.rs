@@ -44,13 +44,10 @@ pub fn parse_github_remote(url: &str) -> Option<GitHubRepoRef> {
         rest
     } else if let Some(rest) = trimmed.strip_prefix("ssh://git@github.com/") {
         rest
-    } else if let Some(rest) = trimmed
-        .strip_prefix("https://github.com/")
-        .or_else(|| trimmed.strip_prefix("http://github.com/"))
-    {
-        rest
     } else {
-        return None;
+        trimmed
+            .strip_prefix("https://github.com/")
+            .or_else(|| trimmed.strip_prefix("http://github.com/"))?
     };
 
     let clean = path.strip_suffix(".git").unwrap_or(path);
@@ -185,7 +182,9 @@ pub fn run_github_actions_build(
         .as_deref()
         .ok_or_else(|| BuildError::Failed("No git 'origin' remote found in repository".into()))?;
     let repo_ref = parse_github_remote(remote).ok_or_else(|| {
-        BuildError::Failed(format!("Origin URL is not a recognized GitHub repo: {remote}"))
+        BuildError::Failed(format!(
+            "Origin URL is not a recognized GitHub repo: {remote}"
+        ))
     })?;
 
     let (token, auth_src) = resolve_github_token(opts.github_pat.as_deref()).ok_or_else(|| {
@@ -206,7 +205,9 @@ pub fn run_github_actions_build(
     });
 
     if opts.github_push_before_build && !status.files.is_empty() {
-        emit(BuildEvent::Status("Pushing local changes before build...".into()));
+        emit(BuildEvent::Status(
+            "Pushing local changes before build...".into(),
+        ));
         let paths: Vec<String> = status.files.iter().map(|f| f.path.clone()).collect();
         let out = git_commit_and_push(&opts.repo_root, &paths, "Update ZMK configuration", true)?;
         emit(BuildEvent::LogLine {
@@ -220,9 +221,7 @@ pub fn run_github_actions_build(
         .build()?;
 
     rt.block_on(async {
-        let client = Client::builder()
-            .user_agent("zmk-forge/0.1")
-            .build()?;
+        let client = Client::builder().user_agent("zmk-forge/0.1").build()?;
 
         let api_base = format!(
             "https://api.github.com/repos/{}/{}",
@@ -326,7 +325,9 @@ pub fn run_github_actions_build(
         }
 
         // Download artifacts
-        emit(BuildEvent::Status("Downloading firmware artifacts...".into()));
+        emit(BuildEvent::Status(
+            "Downloading firmware artifacts...".into(),
+        ));
         let arts_resp: ArtifactsResponse = client
             .get(format!("{api_base}/actions/runs/{run_id}/artifacts"))
             .bearer_auth(&token)

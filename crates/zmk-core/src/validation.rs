@@ -87,9 +87,7 @@ pub fn validate_repo(repo: &ZmkRepo, layout: &PhysicalLayout) -> Vec<Diagnostic>
             if (pos as usize) >= max_pos {
                 out.push(Diagnostic::error(
                     format!("combo '{}'", combo.name),
-                    format!(
-                        "key-position {pos} is out of range (keymap has {max_pos} positions)."
-                    ),
+                    format!("key-position {pos} is out of range (keymap has {max_pos} positions)."),
                     Some(combo.span),
                 ));
             }

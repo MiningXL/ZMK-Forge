@@ -8,7 +8,9 @@ use std::io::{self, Read, Write};
 use std::sync::mpsc::{self, Receiver};
 use std::time::Duration;
 
-use btleplug::api::{Central, Characteristic, Manager as _, Peripheral as _, ScanFilter, WriteType};
+use btleplug::api::{
+    Central, Characteristic, Manager as _, Peripheral as _, ScanFilter, WriteType,
+};
 use btleplug::platform::{Manager, Peripheral};
 use futures::StreamExt;
 use tokio::runtime::Runtime;
@@ -39,75 +41,74 @@ impl BleGattTransport {
             .build()
             .map_err(|e| StudioError::Transport(e.to_string()))?;
 
-        let (peripheral, characteristic, rx) = rt.block_on(async move {
-            let manager = Manager::new()
-                .await
-                .map_err(|e| StudioError::Transport(e.to_string()))?;
-            let adapters = manager
-                .adapters()
-                .await
-                .map_err(|e| StudioError::Transport(e.to_string()))?;
-            let adapter = adapters
-                .into_iter()
-                .next()
-                .ok_or_else(|| StudioError::Transport("No Bluetooth adapter found".into()))?;
+        let (peripheral, characteristic, rx) =
+            rt.block_on(async move {
+                let manager = Manager::new()
+                    .await
+                    .map_err(|e| StudioError::Transport(e.to_string()))?;
+                let adapters = manager
+                    .adapters()
+                    .await
+                    .map_err(|e| StudioError::Transport(e.to_string()))?;
+                let adapter = adapters
+                    .into_iter()
+                    .next()
+                    .ok_or_else(|| StudioError::Transport("No Bluetooth adapter found".into()))?;
 
-            let mut target = find_peripheral(&adapter, device_id).await;
-            if target.is_none() {
-                let _ = adapter
-                    .start_scan(ScanFilter {
-                        services: vec![svc_uuid],
-                    })
-                    .await;
-                tokio::time::sleep(Duration::from_secs(3)).await;
-                let _ = adapter.stop_scan().await;
-                target = find_peripheral(&adapter, device_id).await;
-            }
+                let mut target = find_peripheral(&adapter, device_id).await;
+                if target.is_none() {
+                    let _ = adapter
+                        .start_scan(ScanFilter {
+                            services: vec![svc_uuid],
+                        })
+                        .await;
+                    tokio::time::sleep(Duration::from_secs(3)).await;
+                    let _ = adapter.stop_scan().await;
+                    target = find_peripheral(&adapter, device_id).await;
+                }
 
-            let peripheral = target.ok_or_else(|| {
-                StudioError::Transport(format!("BLE device '{device_id}' not found"))
-            })?;
-
-            peripheral
-                .connect()
-                .await
-                .map_err(|e| StudioError::Transport(format!("BLE connect failed: {e}")))?;
-            peripheral
-                .discover_services()
-                .await
-                .map_err(|e| StudioError::Transport(format!("Service discovery failed: {e}")))?;
-
-            let characteristic = peripheral
-                .characteristics()
-                .into_iter()
-                .find(|c| c.uuid == char_uuid)
-                .ok_or_else(|| {
-                    StudioError::Transport(
-                        "Device does not expose ZMK Studio RPC characteristic".into(),
-                    )
+                let peripheral = target.ok_or_else(|| {
+                    StudioError::Transport(format!("BLE device '{device_id}' not found"))
                 })?;
 
-            peripheral
-                .subscribe(&characteristic)
-                .await
-                .map_err(|e| StudioError::Transport(format!("GATT subscribe failed: {e}")))?;
+                peripheral
+                    .connect()
+                    .await
+                    .map_err(|e| StudioError::Transport(format!("BLE connect failed: {e}")))?;
+                peripheral.discover_services().await.map_err(|e| {
+                    StudioError::Transport(format!("Service discovery failed: {e}"))
+                })?;
 
-            let mut stream = peripheral
-                .notifications()
-                .await
-                .map_err(|e| StudioError::Transport(format!("Notification stream failed: {e}")))?;
+                let characteristic = peripheral
+                    .characteristics()
+                    .into_iter()
+                    .find(|c| c.uuid == char_uuid)
+                    .ok_or_else(|| {
+                        StudioError::Transport(
+                            "Device does not expose ZMK Studio RPC characteristic".into(),
+                        )
+                    })?;
 
-            let (tx, rx) = mpsc::channel::<Vec<u8>>();
-            tokio::spawn(async move {
-                while let Some(note) = stream.next().await {
-                    if note.uuid == char_uuid && tx.send(note.value).is_err() {
-                        break;
+                peripheral
+                    .subscribe(&characteristic)
+                    .await
+                    .map_err(|e| StudioError::Transport(format!("GATT subscribe failed: {e}")))?;
+
+                let mut stream = peripheral.notifications().await.map_err(|e| {
+                    StudioError::Transport(format!("Notification stream failed: {e}"))
+                })?;
+
+                let (tx, rx) = mpsc::channel::<Vec<u8>>();
+                tokio::spawn(async move {
+                    while let Some(note) = stream.next().await {
+                        if note.uuid == char_uuid && tx.send(note.value).is_err() {
+                            break;
+                        }
                     }
-                }
-            });
+                });
 
-            Ok::<_, StudioError>((peripheral, characteristic, rx))
-        })?;
+                Ok::<_, StudioError>((peripheral, characteristic, rx))
+            })?;
 
         Ok(Self {
             rt,
@@ -168,16 +169,15 @@ impl Write for BleGattTransport {
         let p = self.peripheral.clone();
         let ch = self.characteristic.clone();
         let payload = data.to_vec();
-        self.rt
-            .block_on(async move {
-                // Chunk writes safely for typical BLE MTU
-                for chunk in payload.chunks(20) {
-                    p.write(&ch, chunk, WriteType::WithResponse)
-                        .await
-                        .map_err(|e| io::Error::other(e.to_string()))?;
-                }
-                Ok::<_, io::Error>(payload.len())
-            })
+        self.rt.block_on(async move {
+            // Chunk writes safely for typical BLE MTU
+            for chunk in payload.chunks(20) {
+                p.write(&ch, chunk, WriteType::WithResponse)
+                    .await
+                    .map_err(|e| io::Error::other(e.to_string()))?;
+            }
+            Ok::<_, io::Error>(payload.len())
+        })
     }
 
     fn flush(&mut self) -> io::Result<()> {
@@ -188,7 +188,7 @@ impl Write for BleGattTransport {
 impl Drop for BleGattTransport {
     fn drop(&mut self) {
         let p = self.peripheral.clone();
-        let _ = self.rt.block_on(async move {
+        self.rt.block_on(async move {
             let _ = p.disconnect().await;
         });
     }

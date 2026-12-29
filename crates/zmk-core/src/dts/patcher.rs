@@ -53,7 +53,12 @@ pub fn apply_patches(source: &str, mut patches: Vec<TextPatch>) -> Result<String
         }
     }
 
-    patches.sort_by(|a, b| b.span.start.cmp(&a.span.start).then(b.span.end.cmp(&a.span.end)));
+    patches.sort_by(|a, b| {
+        b.span
+            .start
+            .cmp(&a.span.start)
+            .then(b.span.end.cmp(&a.span.end))
+    });
 
     for pair in patches.windows(2) {
         if pair[1].span.end > pair[0].span.start {
@@ -164,7 +169,10 @@ impl KeymapDoc {
             "\n"
         };
         let snippet = format!("{prefix}\n{formatted}    ");
-        self.apply_and_reparse(vec![TextPatch::new(Span::new(insert_pos, insert_pos), snippet)])
+        self.apply_and_reparse(vec![TextPatch::new(
+            Span::new(insert_pos, insert_pos),
+            snippet,
+        )])
     }
 
     /// Deletes a layer node by index.
@@ -206,7 +214,10 @@ impl KeymapDoc {
                 .combos
                 .get(i)
                 .ok_or_else(|| PatchError::NotFound(format!("combo {i}")))?;
-            self.apply_and_reparse(vec![TextPatch::new(existing.span, block.trim().to_string())])
+            self.apply_and_reparse(vec![TextPatch::new(
+                existing.span,
+                block.trim().to_string(),
+            )])
         } else if let Some(container) = self.combos_node_span {
             let insert_pos = self.source[container.start..container.end]
                 .rfind('}')
@@ -248,7 +259,10 @@ impl KeymapDoc {
                 .macros
                 .get(i)
                 .ok_or_else(|| PatchError::NotFound(format!("macro {i}")))?;
-            self.apply_and_reparse(vec![TextPatch::new(existing.span, block.trim().to_string())])
+            self.apply_and_reparse(vec![TextPatch::new(
+                existing.span,
+                block.trim().to_string(),
+            )])
         } else if let Some(container) = self.macros_node_span {
             let insert_pos = self.source[container.start..container.end]
                 .rfind('}')
@@ -288,7 +302,10 @@ impl KeymapDoc {
                 .behaviors
                 .get(i)
                 .ok_or_else(|| PatchError::NotFound(format!("behavior {i}")))?;
-            self.apply_and_reparse(vec![TextPatch::new(existing.span, block.trim().to_string())])
+            self.apply_and_reparse(vec![TextPatch::new(
+                existing.span,
+                block.trim().to_string(),
+            )])
         } else if let Some(container) = self.behaviors_node_span {
             let insert_pos = self.source[container.start..container.end]
                 .rfind('}')
@@ -402,7 +419,11 @@ fn format_combo_block(combo: &Combo) -> String {
     if let Some(idle) = combo.require_prior_idle_ms {
         s.push_str(&format!("            require-prior-idle-ms = <{idle}>;\n"));
     }
-    let positions: Vec<String> = combo.key_positions.iter().map(ToString::to_string).collect();
+    let positions: Vec<String> = combo
+        .key_positions
+        .iter()
+        .map(ToString::to_string)
+        .collect();
     s.push_str(&format!(
         "            key-positions = <{}>;\n",
         positions.join(" ")
@@ -414,10 +435,7 @@ fn format_combo_block(combo: &Combo) -> String {
     if let Some(layers) = &combo.layers
         && !layers.is_empty()
     {
-        s.push_str(&format!(
-            "            layers = <{}>;\n",
-            layers.join(" ")
-        ));
+        s.push_str(&format!("            layers = <{}>;\n", layers.join(" ")));
     }
     s.push_str("        };\n");
     s
@@ -500,7 +518,11 @@ fn format_behavior_block(b: &CustomBehavior) -> String {
         s.push_str(&format!("            keep-mods = <{km}>;\n"));
     }
     if !b.bindings.is_empty() {
-        let parts: Vec<String> = b.bindings.iter().map(|x| format!("<{}>", x.to_dts())).collect();
+        let parts: Vec<String> = b
+            .bindings
+            .iter()
+            .map(|x| format!("<{}>", x.to_dts()))
+            .collect();
         s.push_str(&format!("            bindings = {};\n", parts.join(", ")));
     }
     s.push_str("        };\n");

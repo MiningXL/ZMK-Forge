@@ -24,18 +24,18 @@ pub fn discover_usb_serial() -> Vec<StudioDeviceInfo> {
         .into_iter()
         .map(|p| match p.port_type {
             SerialPortType::UsbPort(info) => {
-                let name = info
-                    .product
-                    .clone()
-                    .unwrap_or_else(|| p.port_name.clone());
+                let name = info.product.clone().unwrap_or_else(|| p.port_name.clone());
                 let mfg = info.manufacturer.unwrap_or_default();
                 StudioDeviceInfo {
                     id: p.port_name.clone(),
                     name,
                     transport: StudioTransportKind::UsbSerial,
-                    detail: format!("{} ({:04x}:{:04x}) {}", p.port_name, info.vid, info.pid, mfg)
-                        .trim()
-                        .to_string(),
+                    detail: format!(
+                        "{} ({:04x}:{:04x}) {}",
+                        p.port_name, info.vid, info.pid, mfg
+                    )
+                    .trim()
+                    .to_string(),
                 }
             }
             _ => StudioDeviceInfo {

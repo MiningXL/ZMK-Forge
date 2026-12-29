@@ -1,7 +1,7 @@
 //! Bidirectional bridge between ZMK Studio protobuf types and `zmk-core` models.
 
-use zmk_core::dts::model::{Binding, KeymapDoc};
 use zmk_core::dts::PatchError;
+use zmk_core::dts::model::{Binding, KeymapDoc};
 use zmk_core::keycodes::{hid_encoded_to_keycode, keycode_to_hid_encoded};
 use zmk_core::layout::{KeyGeometry, LayoutSource, PhysicalLayout};
 use zmk_studio_api::proto::zmk::keymap::{BehaviorBinding, PhysicalLayout as ProtoPhysicalLayout};

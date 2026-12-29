@@ -23,7 +23,6 @@ zmk-studio = { path = "crates/zmk-studio" }
 
 eframe = { version = "0.38.1", default-features = false, features = ["glow", "default_fonts", "accesskit", "wayland", "x11", "persistence"] }
 egui = "0.38.1"
-egui_extras = "0.38.1"
 zmk-studio-api = "0.6.1"
 serialport = "4.10"
 btleplug = "0.13"
@@ -36,7 +35,6 @@ serde_yaml_ng = "0.10"
 zip = { version = "9", default-features = false, features = ["deflate"] }
 rfd = "0.15"
 thiserror = "2"
-tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 uuid = "1"
 

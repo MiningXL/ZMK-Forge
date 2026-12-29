@@ -422,11 +422,9 @@ pub fn parse_bindings_from_prop(prop: &DtsProperty, source: &str) -> Vec<Binding
                     cur_end = tok.span.end;
                 }
             }
-            TokenKind::StringLit(_) if in_angle => {
-                if cur_behavior.is_some() {
-                    cur_params.push(tok.raw(source).to_string());
-                    cur_end = tok.span.end;
-                }
+            TokenKind::StringLit(_) if in_angle && cur_behavior.is_some() => {
+                cur_params.push(tok.raw(source).to_string());
+                cur_end = tok.span.end;
             }
             _ => {}
         }
@@ -476,7 +474,10 @@ pub(crate) fn parse_int(s: &str) -> Option<i64> {
         .and_then(|x| x.strip_suffix(')'))
         .unwrap_or(trimmed)
         .trim();
-    if let Some(hex) = inner.strip_prefix("0x").or_else(|| inner.strip_prefix("0X")) {
+    if let Some(hex) = inner
+        .strip_prefix("0x")
+        .or_else(|| inner.strip_prefix("0X"))
+    {
         i64::from_str_radix(hex, 16).ok()
     } else {
         inner.parse::<i64>().ok()
@@ -530,8 +531,16 @@ impl<'a> Parser<'a> {
 
     fn parse_node_or_skip(&mut self) -> Option<DtsNode> {
         let start_pos = self.pos;
-        let label = if let (Some(Token { kind: TokenKind::Ident(l), .. }), Some(Token { kind: TokenKind::Colon, .. })) =
-            (self.peek(), self.peek_n(1))
+        let label = if let (
+            Some(Token {
+                kind: TokenKind::Ident(l),
+                ..
+            }),
+            Some(Token {
+                kind: TokenKind::Colon,
+                ..
+            }),
+        ) = (self.peek(), self.peek_n(1))
         {
             self.next();
             self.next();

@@ -223,11 +223,11 @@ impl StudioWorkerHandle {
                         }
                     }
                     StudioCommand::SimulateMockUnlock => {
-                        if let Some(sess) = active.as_mut() {
-                            if sess.simulate_mock_unlock() {
-                                emit(StudioEvent::LockStateChanged(sess.snapshot.lock_state));
-                                emit(StudioEvent::SnapshotUpdated(sess.snapshot.clone()));
-                            }
+                        if let Some(sess) = active.as_mut()
+                            && sess.simulate_mock_unlock()
+                        {
+                            emit(StudioEvent::LockStateChanged(sess.snapshot.lock_state));
+                            emit(StudioEvent::SnapshotUpdated(sess.snapshot.clone()));
                         }
                     }
                     StudioCommand::SetLayerBinding {

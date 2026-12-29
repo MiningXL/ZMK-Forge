@@ -15,8 +15,8 @@ use crate::{
 };
 
 enum Backend {
-    Serial(StudioClient<SerialTransport>),
-    Ble(StudioClient<BleGattTransport>),
+    Serial(Box<StudioClient<SerialTransport>>),
+    Ble(Box<StudioClient<BleGattTransport>>),
     Mock(MockStudioDevice),
 }
 
@@ -27,12 +27,12 @@ pub struct ActiveStudioSession {
 
 impl ActiveStudioSession {
     pub fn connect_serial(port: &str) -> Result<Self, StudioError> {
-        let mut client = StudioClient::open_serial(port)
-            .map_err(|e| StudioError::Transport(e.to_string()))?;
+        let mut client =
+            StudioClient::open_serial(port).map_err(|e| StudioError::Transport(e.to_string()))?;
         client.set_call_timeout(Duration::from_secs(5));
         let snapshot = fetch_snapshot_from_client(&mut client, StudioTransportKind::UsbSerial)?;
         Ok(Self {
-            backend: Backend::Serial(client),
+            backend: Backend::Serial(Box::new(client)),
             snapshot,
         })
     }
@@ -43,7 +43,7 @@ impl ActiveStudioSession {
         client.set_call_timeout(Duration::from_secs(8));
         let snapshot = fetch_snapshot_from_client(&mut client, StudioTransportKind::BleGatt)?;
         Ok(Self {
-            backend: Backend::Ble(client),
+            backend: Backend::Ble(Box::new(client)),
             snapshot,
         })
     }
@@ -88,23 +88,25 @@ impl ActiveStudioSession {
                 self.snapshot = m.snapshot();
             }
             Backend::Serial(c) => {
-                let beh = dts_to_studio_binding(dts_binding, &self.snapshot.behaviors)
-                    .ok_or_else(|| {
+                let beh = dts_to_studio_binding(dts_binding, &self.snapshot.behaviors).ok_or_else(
+                    || {
                         StudioError::Rpc(format!(
                             "Behavior in '{dts_binding}' not reported by device"
                         ))
-                    })?;
+                    },
+                )?;
                 c.set_layer_binding(layer_id, key_position as i32, beh)
                     .map_err(|e| StudioError::Rpc(e.to_string()))?;
                 self.snapshot = fetch_snapshot_from_client(c, StudioTransportKind::UsbSerial)?;
             }
             Backend::Ble(c) => {
-                let beh = dts_to_studio_binding(dts_binding, &self.snapshot.behaviors)
-                    .ok_or_else(|| {
+                let beh = dts_to_studio_binding(dts_binding, &self.snapshot.behaviors).ok_or_else(
+                    || {
                         StudioError::Rpc(format!(
                             "Behavior in '{dts_binding}' not reported by device"
                         ))
-                    })?;
+                    },
+                )?;
                 c.set_layer_binding(layer_id, key_position as i32, beh)
                     .map_err(|e| StudioError::Rpc(e.to_string()))?;
                 self.snapshot = fetch_snapshot_from_client(c, StudioTransportKind::BleGatt)?;

@@ -99,11 +99,7 @@ impl SplitFlashPlan {
     }
 
     pub fn is_complete(&self) -> bool {
-        !self.steps.is_empty()
-            && self
-                .steps
-                .iter()
-                .all(|s| s.status == FlashStepStatus::Done)
+        !self.steps.is_empty() && self.steps.iter().all(|s| s.status == FlashStepStatus::Done)
     }
 
     pub fn advance(&mut self) {

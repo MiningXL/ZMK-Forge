@@ -250,7 +250,9 @@ fn hid_encoding_and_legends_round_trip() {
     let ctrl_tab = keycode_to_hid_encoded("LC(TAB)").unwrap();
     assert_eq!(hid_encoded_to_keycode(ctrl_tab).as_deref(), Some("LC(TAB)"));
 
-    let doc = parse_keymap("#define LOWER 1\n/ { keymap { compatible = \"zmk,keymap\"; l0 { display-name = \"Base\"; bindings = <&kp A &mo LOWER>; }; l1 { display-name = \"Lower\"; bindings = <&trans &none>; }; }; };");
+    let doc = parse_keymap(
+        "#define LOWER 1\n/ { keymap { compatible = \"zmk,keymap\"; l0 { display-name = \"Base\"; bindings = <&kp A &mo LOWER>; }; l1 { display-name = \"Lower\"; bindings = <&trans &none>; }; }; };",
+    );
     assert_eq!(
         format_binding_legend(&doc.layers[0].bindings[0], &doc),
         ("A".to_string(), None)

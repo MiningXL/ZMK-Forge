@@ -73,7 +73,8 @@ impl ZmkRepo {
             let Ok(entries) = fs::read_dir(dir) else {
                 continue;
             };
-            let mut paths: Vec<PathBuf> = entries.filter_map(Result::ok).map(|e| e.path()).collect();
+            let mut paths: Vec<PathBuf> =
+                entries.filter_map(Result::ok).map(|e| e.path()).collect();
             paths.sort();
 
             for path in paths {

@@ -360,15 +360,39 @@ pub const KEYCODES: &[KeycodeSpec] = &[
     k("N9", "9", "9 / (", KeyCategory::Numbers, 0x26),
     k("N0", "0", "0 / )", KeyCategory::Numbers, 0x27),
     // Navigation & Editing
-    k("RET", "Enter", "Enter / Return", KeyCategory::Navigation, 0x28),
+    k(
+        "RET",
+        "Enter",
+        "Enter / Return",
+        KeyCategory::Navigation,
+        0x28,
+    ),
     k("ESC", "Esc", "Escape", KeyCategory::Navigation, 0x29),
     k("BSPC", "Bksp", "Backspace", KeyCategory::Navigation, 0x2A),
     k("TAB", "Tab", "Tab", KeyCategory::Navigation, 0x2B),
     k("SPACE", "Space", "Spacebar", KeyCategory::Navigation, 0x2C),
     k("CAPS", "Caps", "Caps Lock", KeyCategory::Navigation, 0x39),
-    k("PSCRN", "PrtSc", "Print Screen", KeyCategory::Navigation, 0x46),
-    k("SLCK", "ScrLk", "Scroll Lock", KeyCategory::Navigation, 0x47),
-    k("PAUSE_BREAK", "Pause", "Pause / Break", KeyCategory::Navigation, 0x48),
+    k(
+        "PSCRN",
+        "PrtSc",
+        "Print Screen",
+        KeyCategory::Navigation,
+        0x46,
+    ),
+    k(
+        "SLCK",
+        "ScrLk",
+        "Scroll Lock",
+        KeyCategory::Navigation,
+        0x47,
+    ),
+    k(
+        "PAUSE_BREAK",
+        "Pause",
+        "Pause / Break",
+        KeyCategory::Navigation,
+        0x48,
+    ),
     k("INS", "Ins", "Insert", KeyCategory::Navigation, 0x49),
     k("HOME", "Home", "Home", KeyCategory::Navigation, 0x4A),
     k("PG_UP", "PgUp", "Page Up", KeyCategory::Navigation, 0x4B),
@@ -380,14 +404,44 @@ pub const KEYCODES: &[KeycodeSpec] = &[
     k("DOWN", "↓", "Down Arrow", KeyCategory::Navigation, 0x51),
     k("UP", "↑", "Up Arrow", KeyCategory::Navigation, 0x52),
     // Modifiers
-    k("LCTRL", "LCtl", "Left Control", KeyCategory::Modifiers, 0xE0),
+    k(
+        "LCTRL",
+        "LCtl",
+        "Left Control",
+        KeyCategory::Modifiers,
+        0xE0,
+    ),
     k("LSHFT", "LSft", "Left Shift", KeyCategory::Modifiers, 0xE1),
     k("LALT", "LAlt", "Left Alt", KeyCategory::Modifiers, 0xE2),
-    k("LGUI", "LGui", "Left GUI / Super", KeyCategory::Modifiers, 0xE3),
-    k("RCTRL", "RCtl", "Right Control", KeyCategory::Modifiers, 0xE4),
+    k(
+        "LGUI",
+        "LGui",
+        "Left GUI / Super",
+        KeyCategory::Modifiers,
+        0xE3,
+    ),
+    k(
+        "RCTRL",
+        "RCtl",
+        "Right Control",
+        KeyCategory::Modifiers,
+        0xE4,
+    ),
     k("RSHFT", "RSft", "Right Shift", KeyCategory::Modifiers, 0xE5),
-    k("RALT", "RAlt", "Right Alt / AltGr", KeyCategory::Modifiers, 0xE6),
-    k("RGUI", "RGui", "Right GUI / Super", KeyCategory::Modifiers, 0xE7),
+    k(
+        "RALT",
+        "RAlt",
+        "Right Alt / AltGr",
+        KeyCategory::Modifiers,
+        0xE6,
+    ),
+    k(
+        "RGUI",
+        "RGui",
+        "Right GUI / Super",
+        KeyCategory::Modifiers,
+        0xE7,
+    ),
     // Symbols (unshifted + shifted)
     k("MINUS", "-", "Minus (-)", KeyCategory::Symbols, 0x2D),
     k("EQUAL", "=", "Equal (=)", KeyCategory::Symbols, 0x2E),
@@ -396,7 +450,13 @@ pub const KEYCODES: &[KeycodeSpec] = &[
     k("BSLH", "\\", "Backslash (\\)", KeyCategory::Symbols, 0x31),
     k("SEMI", ";", "Semicolon (;)", KeyCategory::Symbols, 0x33),
     k("SQT", "'", "Single Quote (')", KeyCategory::Symbols, 0x34),
-    k("GRAVE", "`", "Grave / Backtick (`)", KeyCategory::Symbols, 0x35),
+    k(
+        "GRAVE",
+        "`",
+        "Grave / Backtick (`)",
+        KeyCategory::Symbols,
+        0x35,
+    ),
     k("COMMA", ",", "Comma (,)", KeyCategory::Symbols, 0x36),
     k("DOT", ".", "Period (.)", KeyCategory::Symbols, 0x37),
     k("FSLH", "/", "Slash (/)", KeyCategory::Symbols, 0x38),
@@ -452,7 +512,13 @@ pub const KEYCODES: &[KeycodeSpec] = &[
     k("KP_MULTIPLY", "KP*", "Numpad *", KeyCategory::Numpad, 0x55),
     k("KP_MINUS", "KP-", "Numpad -", KeyCategory::Numpad, 0x56),
     k("KP_PLUS", "KP+", "Numpad +", KeyCategory::Numpad, 0x57),
-    k("KP_ENTER", "KPEnt", "Numpad Enter", KeyCategory::Numpad, 0x58),
+    k(
+        "KP_ENTER",
+        "KPEnt",
+        "Numpad Enter",
+        KeyCategory::Numpad,
+        0x58,
+    ),
     k("KP_N1", "KP1", "Numpad 1", KeyCategory::Numpad, 0x59),
     k("KP_N2", "KP2", "Numpad 2", KeyCategory::Numpad, 0x5A),
     k("KP_N3", "KP3", "Numpad 3", KeyCategory::Numpad, 0x5B),
@@ -657,7 +723,10 @@ pub fn format_binding_legend(binding: &Binding, doc: &KeymapDoc) -> (String, Opt
                 let tap = short_keycode_label(&binding.params[1]);
                 (tap, Some(hold))
             } else if binding.params.len() == 1 {
-                (short_keycode_label(&binding.params[0]), Some(beh.to_string()))
+                (
+                    short_keycode_label(&binding.params[0]),
+                    Some(beh.to_string()),
+                )
             } else {
                 (beh.to_string(), None)
             }
@@ -669,14 +738,16 @@ pub fn format_binding_legend(binding: &Binding, doc: &KeymapDoc) -> (String, Opt
 fn unwrap_mod_expr(expr: &str) -> Option<(Vec<String>, &str)> {
     let mut mods = Vec::new();
     let mut cur = expr.trim();
-    loop {
-        let Some(open) = cur.find('(') else { break };
+    while let Some(open) = cur.find('(') {
         let Some(close) = cur.rfind(')') else { break };
         if close != cur.len() - 1 {
             return None;
         }
         let prefix = cur[..open].trim();
-        if matches!(prefix, "LS" | "LC" | "LA" | "LG" | "RS" | "RC" | "RA" | "RG") {
+        if matches!(
+            prefix,
+            "LS" | "LC" | "LA" | "LG" | "RS" | "RC" | "RA" | "RG"
+        ) {
             mods.push(prefix.to_string());
             cur = cur[open + 1..close].trim();
         } else {

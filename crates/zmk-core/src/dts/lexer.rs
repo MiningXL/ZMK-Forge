@@ -33,10 +33,7 @@ pub struct Token {
 
 impl Token {
     pub fn is_trivia(&self) -> bool {
-        matches!(
-            self.kind,
-            TokenKind::LineComment | TokenKind::BlockComment
-        )
+        matches!(self.kind, TokenKind::LineComment | TokenKind::BlockComment)
     }
 
     pub fn raw<'a>(&self, source: &'a str) -> &'a str {
