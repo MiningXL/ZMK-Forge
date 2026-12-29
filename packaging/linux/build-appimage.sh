@@ -52,28 +52,21 @@ fi
 echo "[zmk-forge] Assembling AppDir at $APPDIR..."
 rm -rf "$APPDIR"
 mkdir -p \
-  "$APPDIR/usr/bin" \
-  "$APPDIR/usr/share/applications" \
   "$APPDIR/usr/share/icons/hicolor/scalable/apps" \
-  "$APPDIR/usr/share/icons/hicolor/256x256/apps" \
   "$APPDIR/usr/share/metainfo" \
   "$APPDIR/usr/share/zmk-forge/fixtures" \
   "$OUT_DIR"
 
-install -m 0755 "$BIN_SRC" "$APPDIR/usr/bin/zmk-forge"
-install -m 0644 "$ROOT_DIR/packaging/linux/zmk-forge.desktop" \
-  "$APPDIR/usr/share/applications/zmk-forge.desktop"
 install -m 0644 "$ROOT_DIR/packaging/linux/zmk-forge.svg" \
   "$APPDIR/usr/share/icons/hicolor/scalable/apps/zmk-forge.svg"
-install -m 0644 "$ROOT_DIR/packaging/linux/zmk-forge.png" \
-  "$APPDIR/usr/share/icons/hicolor/256x256/apps/zmk-forge.png"
 install -m 0644 "$ROOT_DIR/packaging/linux/io.github.miningxl.zmk_forge.metainfo.xml" \
   "$APPDIR/usr/share/metainfo/io.github.miningxl.zmk_forge.metainfo.xml"
 
 cp -a "$ROOT_DIR/fixtures/corne-split" "$APPDIR/usr/share/zmk-forge/fixtures/"
 cp -a "$ROOT_DIR/fixtures/ansi-60" "$APPDIR/usr/share/zmk-forge/fixtures/"
 
-cat > "$APPDIR/AppRun" <<'EOF'
+CUSTOM_APPRUN="$WORK_DIR/AppRun"
+cat > "$CUSTOM_APPRUN" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 APPDIR="$(dirname "$(readlink -f "$0")")"
@@ -81,7 +74,7 @@ export ZMK_FORGE_FIXTURES_DIR="$APPDIR/usr/share/zmk-forge/fixtures"
 export LD_LIBRARY_PATH="$APPDIR/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 exec "$APPDIR/usr/bin/zmk-forge" "$@"
 EOF
-chmod 0755 "$APPDIR/AppRun"
+chmod 0755 "$CUSTOM_APPRUN"
 
 LINUXDEPLOY_BIN="${LINUXDEPLOY:-}"
 if [[ -z "$LINUXDEPLOY_BIN" ]]; then
@@ -110,10 +103,10 @@ APPIMAGE_EXTRACT_AND_RUN=1 \
   OUTPUT="$OUTPUT_APPIMAGE" \
   "$LINUXDEPLOY_BIN" \
     --appdir "$APPDIR" \
-    --executable "$APPDIR/usr/bin/zmk-forge" \
-    --desktop-file "$APPDIR/usr/share/applications/zmk-forge.desktop" \
-    --icon-file "$APPDIR/usr/share/icons/hicolor/256x256/apps/zmk-forge.png" \
-    --custom-apprun "$APPDIR/AppRun" \
+    --executable "$BIN_SRC" \
+    --desktop-file "$ROOT_DIR/packaging/linux/zmk-forge.desktop" \
+    --icon-file "$ROOT_DIR/packaging/linux/zmk-forge.png" \
+    --custom-apprun "$CUSTOM_APPRUN" \
     --output appimage
 
 (
