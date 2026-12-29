@@ -1,6 +1,6 @@
 # ZMK Forge
 
-[![CI](https://github.com/your-username/zmk-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/your-username/zmk-forge/actions/workflows/ci.yml)
+[![CI](https://github.com/MiningXL/ZMK-Forge/actions/workflows/ci.yml/badge.svg)](https://github.com/MiningXL/ZMK-Forge/actions/workflows/ci.yml)
 [![Rust](https://img.shields.io/badge/rust-1.95%2B-orange.svg)](https://www.rust-lang.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -99,7 +99,7 @@ flowchart TD
 ## Quick Start
 
 ```bash
-git clone https://github.com/your-username/zmk-forge.git
+git clone https://github.com/MiningXL/ZMK-Forge.git
 cd zmk-forge
 
 # Launch immediately with the bundled 42-key Corne split sample config

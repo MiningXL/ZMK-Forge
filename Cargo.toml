@@ -12,7 +12,7 @@ members = [
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-repository = "https://github.com/your-username/zmk-forge"
+repository = "https://github.com/MiningXL/ZMK-Forge"
 authors = ["ZMK Forge Contributors"]
 
 [workspace.dependencies]
