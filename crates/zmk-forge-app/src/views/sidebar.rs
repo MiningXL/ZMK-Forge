@@ -14,6 +14,7 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
         .resizable(true)
         .default_size(220.0)
         .min_size(180.0)
+        .max_size(340.0)
         .show(ui, |ui| {
             ui.add_space(4.0);
             ui.label(RichText::new("WORKBENCH").small().color(pal.text_muted));
@@ -247,6 +248,7 @@ fn show_layout_section(app: &mut ZmkForgeApp, ui: &mut Ui, pal: &AppPalette) {
 
     if changed {
         app.refresh_layout_and_validation();
-        app.canvas_fit_requested = true;
+        app.canvas_user_transformed = false;
+        app.canvas_fit_pending_frames = 4;
     }
 }

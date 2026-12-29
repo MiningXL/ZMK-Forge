@@ -17,8 +17,10 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
     egui::Panel::right("inspector_panel")
         .resizable(true)
         .default_size(310.0)
-        .min_size(250.0)
+        .min_size(260.0)
+        .max_size(460.0)
         .show(ui, |ui| {
+            let inner_w = (ui.available_width() - 4.0).max(160.0);
             let Some(key_idx) = app.selected_key else {
                 ui.label("Select a key on the canvas to edit its binding.");
                 return;
@@ -62,13 +64,13 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
                 "Press Key to Bind"
             };
             if ui
-                .add(
+                .add_sized(
+                    [inner_w, 28.0],
                     egui::Button::new(RichText::new(cap_label).color(if app.capture_next_key {
                         pal.warning
                     } else {
                         pal.text_primary
-                    }))
-                    .min_size(egui::vec2(ui.available_width(), 28.0)),
+                    })),
                 )
                 .clicked()
             {
@@ -83,7 +85,7 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
             let cur_beh = current_binding.behavior.clone();
             egui::ComboBox::from_id_salt("behavior_combo")
                 .selected_text(format!("&{cur_beh}"))
-                .width(ui.available_width() - 8.0)
+                .width((inner_w - 8.0).max(120.0))
                 .show_ui(ui, |ui| {
                     for spec in STANDARD_BEHAVIORS {
                         if ui
@@ -235,8 +237,11 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
                         .small()
                         .color(pal.text_muted),
                 );
-                ui.text_edit_singleline(&mut app.keycode_search)
-                    .on_hover_text("Filter keycodes (e.g. space, f12, vol)");
+                ui.add(
+                    egui::TextEdit::singleline(&mut app.keycode_search)
+                        .desired_width((inner_w - 8.0).max(120.0)),
+                )
+                .on_hover_text("Filter keycodes (e.g. space, f12, vol)");
 
                 ui.horizontal_wrapped(|ui| {
                     for (ci, cat) in KeyCategory::ALL.iter().enumerate() {
@@ -306,12 +311,18 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
             ui.separator();
             ui.label(RichText::new("RAW BINDING").small().color(pal.text_muted));
             ui.horizontal(|ui| {
+                let btn_w = 56.0;
+                let gap = ui.spacing().item_spacing.x;
+                let edit_w = (inner_w - btn_w - gap - 6.0).max(80.0);
                 ui.add(
                     egui::TextEdit::singleline(&mut app.raw_binding_draft)
                         .font(egui::TextStyle::Monospace)
-                        .desired_width(ui.available_width() - 56.0),
+                        .desired_width(edit_w),
                 );
-                if ui.button("Apply").clicked() {
+                if ui
+                    .add_sized([btn_w, 22.0], egui::Button::new("Apply"))
+                    .clicked()
+                {
                     next_binding = Some(Binding::from_raw(&app.raw_binding_draft));
                 }
             });

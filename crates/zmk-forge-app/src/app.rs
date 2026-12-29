@@ -72,6 +72,12 @@ impl ActiveTab {
 }
 
 #[derive(Debug, Clone)]
+pub enum DialogResult {
+    OpenRepo(Option<PathBuf>),
+    PickUf2(Option<PathBuf>),
+}
+
+#[derive(Debug, Clone)]
 pub struct Toast {
     pub message: String,
     pub is_error: bool,
@@ -114,7 +120,9 @@ pub struct ZmkForgeApp {
     // Canvas pan/zoom
     pub canvas_zoom: f32,
     pub canvas_pan: egui::Vec2,
-    pub canvas_fit_requested: bool,
+    pub canvas_fit_pending_frames: u8,
+    pub canvas_user_transformed: bool,
+    pub canvas_last_rect_size: egui::Vec2,
 
     // Combo editor state
     pub selected_combo: Option<usize>,
@@ -196,6 +204,9 @@ pub struct ZmkForgeApp {
     // Rename layer modal
     pub rename_layer_draft: Option<(usize, String)>,
 
+    // Non-blocking file/folder dialog receiver
+    pub dialog_rx: Option<Receiver<DialogResult>>,
+
     // Toasts
     pub toasts: Vec<Toast>,
 }
@@ -251,7 +262,9 @@ impl ZmkForgeApp {
             kconfig_search: String::new(),
             canvas_zoom: 1.0,
             canvas_pan: egui::Vec2::ZERO,
-            canvas_fit_requested: true,
+            canvas_fit_pending_frames: 4,
+            canvas_user_transformed: false,
+            canvas_last_rect_size: egui::Vec2::ZERO,
             selected_combo: None,
             combo_pick_mode: false,
             combo_draft_name: "new_combo".into(),
@@ -316,6 +329,7 @@ impl ZmkForgeApp {
             git_diff_text: String::new(),
             git_commit_msg: "Update ZMK keymap configuration".into(),
             rename_layer_draft: None,
+            dialog_rx: None,
             toasts: Vec::new(),
         };
 
@@ -358,7 +372,8 @@ impl ZmkForgeApp {
                 self.refresh_layout_and_validation();
                 self.sync_raw_binding_draft();
                 self.refresh_git_status();
-                self.canvas_fit_requested = true;
+                self.canvas_user_transformed = false;
+                self.canvas_fit_pending_frames = 4;
                 self.toast(format!("Opened {}", path.display()), false);
             }
             Err(e) => {
@@ -602,7 +617,93 @@ impl ZmkForgeApp {
         }
     }
 
+    pub fn open_repo_dialog(&mut self, ctx: &egui::Context) {
+        if self.dialog_rx.is_some() {
+            return;
+        }
+        #[cfg(target_os = "macos")]
+        {
+            if let Some(folder) = rfd::FileDialog::new()
+                .set_title("Open ZMK Config Repository")
+                .pick_folder()
+            {
+                self.open_repo(folder);
+            }
+            let _ = ctx;
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            let (tx, rx) = std::sync::mpsc::channel();
+            let repaint = ctx.clone();
+            std::thread::spawn(move || {
+                let res = rfd::FileDialog::new()
+                    .set_title("Open ZMK Config Repository")
+                    .pick_folder();
+                let _ = tx.send(DialogResult::OpenRepo(res));
+                repaint.request_repaint();
+            });
+            self.dialog_rx = Some(rx);
+        }
+    }
+
+    pub fn open_uf2_dialog(&mut self, ctx: &egui::Context) {
+        if self.dialog_rx.is_some() {
+            return;
+        }
+        #[cfg(target_os = "macos")]
+        {
+            if let Some(file) = rfd::FileDialog::new()
+                .set_title("Select UF2 Firmware")
+                .add_filter("UF2 Firmware", &["uf2"])
+                .pick_file()
+            {
+                self.flash_single_path = file.display().to_string();
+            }
+            let _ = ctx;
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            let (tx, rx) = std::sync::mpsc::channel();
+            let repaint = ctx.clone();
+            std::thread::spawn(move || {
+                let res = rfd::FileDialog::new()
+                    .set_title("Select UF2 Firmware")
+                    .add_filter("UF2 Firmware", &["uf2"])
+                    .pick_file();
+                let _ = tx.send(DialogResult::PickUf2(res));
+                repaint.request_repaint();
+            });
+            self.dialog_rx = Some(rx);
+        }
+    }
+
     fn poll_workers(&mut self, ctx: &egui::Context) {
+        // Non-blocking file/folder dialog result
+        let mut dialog_outcome = None;
+        let mut dialog_disconnected = false;
+        if let Some(rx) = &self.dialog_rx {
+            match rx.try_recv() {
+                Ok(res) => dialog_outcome = Some(res),
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => dialog_disconnected = true,
+                Err(std::sync::mpsc::TryRecvError::Empty) => {}
+            }
+        }
+        if let Some(res) = dialog_outcome {
+            self.dialog_rx = None;
+            match res {
+                DialogResult::OpenRepo(Some(path)) => self.open_repo(path),
+                DialogResult::PickUf2(Some(path)) => {
+                    self.flash_single_path = path.display().to_string();
+                }
+                DialogResult::OpenRepo(None) | DialogResult::PickUf2(None) => {}
+            }
+        } else if dialog_disconnected {
+            self.dialog_rx = None;
+        }
+        if self.dialog_rx.is_some() {
+            ctx.request_repaint_after(Duration::from_millis(150));
+        }
+
         // Build events
         let mut build_events = Vec::new();
         if let Some(rx) = &self.build_rx {
@@ -705,7 +806,8 @@ impl ZmkForgeApp {
                     );
                     self.studio_snapshot = Some(snap);
                     self.refresh_layout_and_validation();
-                    self.canvas_fit_requested = true;
+                    self.canvas_user_transformed = false;
+                    self.canvas_fit_pending_frames = 4;
                     self.toast("Connected to ZMK Studio device.", false);
                 }
                 StudioEvent::SnapshotUpdated(snap) => {

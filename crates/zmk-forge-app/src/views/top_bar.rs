@@ -23,10 +23,17 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
             );
             ui.separator();
 
-            if ui.button("Open Repo...").clicked()
-                && let Some(folder) = rfd::FileDialog::new().pick_folder()
+            let dialog_busy = app.dialog_rx.is_some();
+            let open_lbl = if dialog_busy {
+                "Opening..."
+            } else {
+                "Open Repo..."
+            };
+            if ui
+                .add_enabled(!dialog_busy, egui::Button::new(open_lbl))
+                .clicked()
             {
-                app.open_repo(folder);
+                app.open_repo_dialog(&ctx);
             }
 
             egui::ComboBox::from_id_salt("sample_configs_combo")

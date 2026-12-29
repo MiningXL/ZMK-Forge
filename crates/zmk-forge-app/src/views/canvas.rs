@@ -26,14 +26,19 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
         }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if ui.small_button("Fit").clicked() {
-                app.canvas_fit_requested = true;
+                app.canvas_user_transformed = false;
+                app.canvas_fit_pending_frames = 1;
             }
             if ui.small_button("+").clicked() {
                 app.canvas_zoom = (app.canvas_zoom * 1.15).min(2.6);
+                app.canvas_user_transformed = true;
+                app.canvas_fit_pending_frames = 0;
             }
             ui.label(format!("{:.0}%", app.canvas_zoom * 100.0));
             if ui.small_button("−").clicked() {
                 app.canvas_zoom = (app.canvas_zoom / 1.15).max(0.35);
+                app.canvas_user_transformed = true;
+                app.canvas_fit_pending_frames = 0;
             }
         });
     });
@@ -43,18 +48,29 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
     let painter = ui.painter_at(rect);
     painter.rect_filled(rect, 0.0, pal.bg_canvas);
 
-    // Compute fit transform
+    // Compute fit transform once viewport/panel dimensions have settled
     let (min_x, min_y, max_x, max_y) = app.layout.bounds();
     let layout_w = (max_x - min_x).max(1.0);
     let layout_h = (max_y - min_y).max(1.0);
 
-    if app.canvas_fit_requested {
-        let margin = 48.0;
-        let zx = (rect.width() - margin) / (layout_w * KEY_UNIT_PX);
-        let zy = (rect.height() - margin) / (layout_h * KEY_UNIT_PX);
-        app.canvas_zoom = zx.min(zy).clamp(0.4, 1.5);
-        app.canvas_pan = egui::Vec2::ZERO;
-        app.canvas_fit_requested = false;
+    if rect.width() < 150.0 || rect.height() < 120.0 {
+        ui.ctx().request_repaint();
+    } else {
+        let size_changed = (rect.size() - app.canvas_last_rect_size).length() > 4.0;
+        let should_fit =
+            app.canvas_fit_pending_frames > 0 || (!app.canvas_user_transformed && size_changed);
+        if should_fit {
+            let margin = 32.0;
+            let zx = (rect.width() - margin) / (layout_w * KEY_UNIT_PX);
+            let zy = (rect.height() - margin) / (layout_h * KEY_UNIT_PX);
+            app.canvas_zoom = zx.min(zy).clamp(0.4, 1.8);
+            app.canvas_pan = egui::Vec2::ZERO;
+            app.canvas_last_rect_size = rect.size();
+            app.canvas_fit_pending_frames = app.canvas_fit_pending_frames.saturating_sub(1);
+            if app.canvas_fit_pending_frames > 0 {
+                ui.ctx().request_repaint();
+            }
+        }
     }
 
     // Pan with middle-drag or right-drag
@@ -62,6 +78,8 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
         || response.dragged_by(egui::PointerButton::Secondary)
     {
         app.canvas_pan += response.drag_delta();
+        app.canvas_user_transformed = true;
+        app.canvas_fit_pending_frames = 0;
     }
 
     // Zoom with scroll wheel when hovering canvas
@@ -70,6 +88,8 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
         if scroll_y.abs() > 0.5 {
             let factor = (1.0 + scroll_y * 0.002).clamp(0.8, 1.25);
             app.canvas_zoom = (app.canvas_zoom * factor).clamp(0.35, 2.6);
+            app.canvas_user_transformed = true;
+            app.canvas_fit_pending_frames = 0;
         }
     }
 

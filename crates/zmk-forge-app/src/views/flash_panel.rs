@@ -13,6 +13,7 @@ use crate::theme::AppPalette;
 
 pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
     let pal = AppPalette::for_kind(app.theme);
+    let ctx = ui.ctx().clone();
     ui.horizontal(|ui| {
         ui.heading("Flash Firmware");
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -179,12 +180,12 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
     ui.strong("Flash Single .uf2 File");
     ui.horizontal(|ui| {
         ui.add(egui::TextEdit::singleline(&mut app.flash_single_path).desired_width(360.0));
-        if ui.button("Browse...").clicked()
-            && let Some(file) = rfd::FileDialog::new()
-                .add_filter("UF2 Firmware", &["uf2"])
-                .pick_file()
+        let dialog_busy = app.dialog_rx.is_some();
+        if ui
+            .add_enabled(!dialog_busy, egui::Button::new("Browse..."))
+            .clicked()
         {
-            app.flash_single_path = file.display().to_string();
+            app.open_uf2_dialog(&ctx);
         }
         let can_flash = !app.flash_single_path.is_empty()
             && !app.uf2_drives.is_empty()
