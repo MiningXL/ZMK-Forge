@@ -3,7 +3,7 @@
 use egui::{Color32, CornerRadius, Stroke, Visuals};
 use zmk_core::keycodes::BehaviorCategory;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum ThemeKind {
     Dark,
     Light,

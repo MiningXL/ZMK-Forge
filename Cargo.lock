@@ -5403,6 +5403,8 @@ dependencies = [
  "eframe",
  "egui",
  "rfd",
+ "serde",
+ "serde_json",
  "tracing-subscriber",
  "zmk-build",
  "zmk-core",

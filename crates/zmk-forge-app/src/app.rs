@@ -71,6 +71,23 @@ impl ActiveTab {
     }
 }
 
+const PERSIST_KEY: &str = "zmk_forge_prefs_v1";
+const MAX_RECENT_REPOS: usize = 10;
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+struct PersistedPrefs {
+    last_repo: Option<PathBuf>,
+    recent_repos: Vec<PathBuf>,
+    theme: Option<ThemeKind>,
+}
+
+/// Inserts `path` at the front of `list`, removing duplicates and capping at `MAX_RECENT_REPOS`.
+pub fn record_recent_repo(list: &mut Vec<PathBuf>, path: PathBuf) {
+    list.retain(|p| p != &path);
+    list.insert(0, path);
+    list.truncate(MAX_RECENT_REPOS);
+}
+
 #[derive(Debug, Clone)]
 pub enum DialogResult {
     OpenRepo(Option<PathBuf>),
@@ -207,13 +224,24 @@ pub struct ZmkForgeApp {
     // Non-blocking file/folder dialog receiver
     pub dialog_rx: Option<Receiver<DialogResult>>,
 
+    // Persisted repo history
+    pub last_repo: Option<PathBuf>,
+    pub recent_repos: Vec<PathBuf>,
+
     // Toasts
     pub toasts: Vec<Toast>,
 }
 
 impl ZmkForgeApp {
-    pub fn new(cc: &eframe::CreationContext<'_>, startup_path: Option<PathBuf>) -> Self {
-        let theme = ThemeKind::Dark;
+    pub fn new(cc: &eframe::CreationContext<'_>, cli_path: Option<PathBuf>) -> Self {
+        let mut prefs: PersistedPrefs = cc
+            .storage
+            .and_then(|s| s.get_string(PERSIST_KEY))
+            .and_then(|raw| serde_json::from_str(&raw).ok())
+            .unwrap_or_default();
+        prefs.recent_repos.retain(|p| p.is_dir());
+
+        let theme = prefs.theme.unwrap_or(ThemeKind::Dark);
         apply_theme(&cc.egui_ctx, theme);
 
         let ctx_clone = cc.egui_ctx.clone();
@@ -330,10 +358,19 @@ impl ZmkForgeApp {
             git_commit_msg: "Update ZMK keymap configuration".into(),
             rename_layer_draft: None,
             dialog_rx: None,
+            last_repo: prefs.last_repo.clone(),
+            recent_repos: prefs.recent_repos.clone(),
             toasts: Vec::new(),
         };
 
-        if let Some(path) = startup_path {
+        let initial_path = cli_path
+            .or_else(|| prefs.last_repo.filter(|p| p.is_dir()))
+            .or_else(|| {
+                let bundled = PathBuf::from("fixtures/corne-split");
+                bundled.is_dir().then_some(bundled)
+            });
+
+        if let Some(path) = initial_path {
             app.open_repo(path);
         }
 
@@ -350,7 +387,8 @@ impl ZmkForgeApp {
     }
 
     pub fn open_repo(&mut self, path: PathBuf) {
-        match ZmkRepo::open(&path) {
+        let canonical = std::fs::canonicalize(&path).unwrap_or(path);
+        match ZmkRepo::open(&canonical) {
             Ok(repo) => {
                 let target_count = repo.build_matrix.include.len();
                 self.build_selected_targets = (0..target_count).collect();
@@ -369,17 +407,24 @@ impl ZmkForgeApp {
                 self.selected_key = Some(0);
                 self.undo.clear();
                 self.repo = Some(repo);
+                self.last_repo = Some(canonical.clone());
+                record_recent_repo(&mut self.recent_repos, canonical.clone());
                 self.refresh_layout_and_validation();
                 self.sync_raw_binding_draft();
                 self.refresh_git_status();
                 self.canvas_user_transformed = false;
                 self.canvas_fit_pending_frames = 4;
-                self.toast(format!("Opened {}", path.display()), false);
+                self.toast(format!("Opened {}", canonical.display()), false);
             }
             Err(e) => {
                 self.toast(format!("Failed to open repo: {e}"), true);
             }
         }
+    }
+
+    pub fn clear_recent_repos(&mut self) {
+        self.recent_repos.clear();
+        self.toast("Cleared recent repositories.", false);
     }
 
     pub fn refresh_layout_and_validation(&mut self) {
@@ -1007,5 +1052,43 @@ impl eframe::App for ZmkForgeApp {
                     }
                 });
         }
+    }
+
+    fn save(&mut self, storage: &mut dyn eframe::Storage) {
+        let prefs = PersistedPrefs {
+            last_repo: self.last_repo.clone(),
+            recent_repos: self.recent_repos.clone(),
+            theme: Some(self.theme),
+        };
+        if let Ok(json) = serde_json::to_string(&prefs) {
+            storage.set_string(PERSIST_KEY, json);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn recent_repos_deduplicates_orders_and_caps() {
+        let mut list = Vec::new();
+        for i in 0..12 {
+            record_recent_repo(&mut list, PathBuf::from(format!("/repo/{i}")));
+        }
+        assert_eq!(list.len(), MAX_RECENT_REPOS);
+        assert_eq!(list[0], PathBuf::from("/repo/11"));
+        assert_eq!(list[9], PathBuf::from("/repo/2"));
+
+        // Re-adding existing item moves it to front without duplicating
+        record_recent_repo(&mut list, PathBuf::from("/repo/5"));
+        assert_eq!(list.len(), MAX_RECENT_REPOS);
+        assert_eq!(list[0], PathBuf::from("/repo/5"));
+        assert_eq!(
+            list.iter()
+                .filter(|p| p.as_path() == std::path::Path::new("/repo/5"))
+                .count(),
+            1
+        );
     }
 }

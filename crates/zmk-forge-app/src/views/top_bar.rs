@@ -36,6 +36,43 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
                 app.open_repo_dialog(&ctx);
             }
 
+            let mut open_recent: Option<PathBuf> = None;
+            let mut clear_recents = false;
+            let active_root = app.repo.as_ref().map(|r| r.root.as_path());
+            egui::ComboBox::from_id_salt("recent_repos_combo")
+                .selected_text("Recent")
+                .width(76.0)
+                .show_ui(ui, |ui| {
+                    if app.recent_repos.is_empty() {
+                        ui.label(RichText::new("No recent repositories").color(pal.text_muted));
+                    } else {
+                        for path in &app.recent_repos {
+                            let label = path
+                                .file_name()
+                                .and_then(|n| n.to_str())
+                                .map(ToString::to_string)
+                                .unwrap_or_else(|| path.display().to_string());
+                            let is_active = active_root == Some(path.as_path());
+                            if ui
+                                .selectable_label(is_active, label)
+                                .on_hover_text(path.display().to_string())
+                                .clicked()
+                            {
+                                open_recent = Some(path.clone());
+                            }
+                        }
+                        ui.separator();
+                        if ui.selectable_label(false, "Clear Recents").clicked() {
+                            clear_recents = true;
+                        }
+                    }
+                });
+            if let Some(path) = open_recent {
+                app.open_repo(path);
+            } else if clear_recents {
+                app.clear_recent_repos();
+            }
+
             egui::ComboBox::from_id_salt("sample_configs_combo")
                 .selected_text("Samples")
                 .width(88.0)

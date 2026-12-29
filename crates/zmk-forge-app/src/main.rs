@@ -19,15 +19,13 @@ fn main() -> eframe::Result<()> {
         )
         .init();
 
-    let startup_path = std::env::args().nth(1).map(PathBuf::from).or_else(|| {
-        let bundled = PathBuf::from("fixtures/corne-split");
-        bundled.is_dir().then_some(bundled)
-    });
+    let cli_path = std::env::args().nth(1).map(PathBuf::from);
 
     let options = NativeOptions {
         renderer: Renderer::Glow,
         viewport: ViewportBuilder::default()
             .with_title("ZMK Forge")
+            .with_app_id("zmk-forge")
             .with_inner_size([1440.0, 900.0])
             .with_min_inner_size([1024.0, 680.0]),
         ..Default::default()
@@ -36,6 +34,6 @@ fn main() -> eframe::Result<()> {
     eframe::run_native(
         "ZMK Forge",
         options,
-        Box::new(move |cc| Ok(Box::new(ZmkForgeApp::new(cc, startup_path)))),
+        Box::new(move |cc| Ok(Box::new(ZmkForgeApp::new(cc, cli_path)))),
     )
 }
