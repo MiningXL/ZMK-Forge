@@ -78,10 +78,10 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
                 .width(88.0)
                 .show_ui(ui, |ui| {
                     if ui.selectable_label(false, "Corne 42 Split").clicked() {
-                        app.open_repo(PathBuf::from("fixtures/corne-split"));
+                        app.open_repo(crate::app::resolve_fixture_path("corne-split"));
                     }
                     if ui.selectable_label(false, "60% ANSI").clicked() {
-                        app.open_repo(PathBuf::from("fixtures/ansi-60"));
+                        app.open_repo(crate::app::resolve_fixture_path("ansi-60"));
                     }
                 });
 

@@ -119,6 +119,28 @@ cargo build --release -p zmk-forge-app
 ./target/release/zmk-forge
 ```
 
+### Linux AppImage
+
+Download the latest `ZMK-Forge-<version>-x86_64.AppImage` from [GitHub Releases](https://github.com/MiningXL/ZMK-Forge/releases), then run:
+
+```bash
+chmod +x ZMK-Forge-*-x86_64.AppImage
+./ZMK-Forge-*-x86_64.AppImage
+```
+
+To build the AppImage locally:
+
+```bash
+./packaging/linux/build-appimage.sh --download-tools
+```
+
+To publish a new GitHub Release automatically via GitHub Actions:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
 ---
 
 ## Keyboard Shortcuts

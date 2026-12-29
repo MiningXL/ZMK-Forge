@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.miningxl.zmk_forge</id>
+  <name>ZMK Forge</name>
+  <summary>Visual ZMK keymap editor, compiler, flasher, and ZMK Studio live client</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>
+      ZMK Forge is a native, pure-Rust desktop GUI for ZMK Firmware. Visually edit
+      keymaps, combos, macros, custom behaviors, and Kconfig without losing comments
+      or formatting, compile with Docker/Podman, local west, or GitHub Actions,
+      flash with a guided UF2 and split-keyboard wizard, and live-edit firmware
+      over USB Serial or Bluetooth LE via ZMK Studio.
+    </p>
+  </description>
+  <launchable type="desktop-id">zmk-forge.desktop</launchable>
+  <url type="homepage">https://github.com/MiningXL/ZMK-Forge</url>
+  <url type="bugtracker">https://github.com/MiningXL/ZMK-Forge/issues</url>
+  <provides>
+    <binary>zmk-forge</binary>
+  </provides>
+  <releases>
+    <release version="0.1.0" date="2026-12-29"/>
+  </releases>
+</component>

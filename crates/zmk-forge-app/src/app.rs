@@ -81,6 +81,30 @@ struct PersistedPrefs {
     theme: Option<ThemeKind>,
 }
 
+/// Resolves a bundled sample fixture directory across AppImage, installed FHS, and local checkout paths.
+pub fn resolve_fixture_path(name: &str) -> PathBuf {
+    if let Some(dir) = std::env::var_os("ZMK_FORGE_FIXTURES_DIR") {
+        let candidate = PathBuf::from(dir).join(name);
+        if candidate.is_dir() {
+            return candidate;
+        }
+    }
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(exe_dir) = exe.parent()
+    {
+        let candidate = exe_dir
+            .join("..")
+            .join("share")
+            .join("zmk-forge")
+            .join("fixtures")
+            .join(name);
+        if candidate.is_dir() {
+            return candidate;
+        }
+    }
+    PathBuf::from("fixtures").join(name)
+}
+
 /// Inserts `path` at the front of `list`, removing duplicates and capping at `MAX_RECENT_REPOS`.
 pub fn record_recent_repo(list: &mut Vec<PathBuf>, path: PathBuf) {
     list.retain(|p| p != &path);
@@ -366,7 +390,7 @@ impl ZmkForgeApp {
         let initial_path = cli_path
             .or_else(|| prefs.last_repo.filter(|p| p.is_dir()))
             .or_else(|| {
-                let bundled = PathBuf::from("fixtures/corne-split");
+                let bundled = resolve_fixture_path("corne-split");
                 bundled.is_dir().then_some(bundled)
             });
 
@@ -1090,5 +1114,11 @@ mod tests {
                 .count(),
             1
         );
+    }
+
+    #[test]
+    fn resolve_fixture_path_finds_bundled_fixture() {
+        let p = resolve_fixture_path("corne-split");
+        assert!(p.ends_with("fixtures/corne-split"));
     }
 }

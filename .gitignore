@@ -1,5 +1,8 @@
 # Rust / Cargo build artifacts
 /target
+/dist
+*.AppImage
+*.AppImage.sha256
 **/*.rs.bk
 Cargo.lock.bak
 

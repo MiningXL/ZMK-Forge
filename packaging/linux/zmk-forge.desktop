@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=ZMK Forge
+GenericName=ZMK Keyboard Configurator
+Comment=Visual ZMK keymap editor, compiler, flasher, and ZMK Studio live client
+Exec=zmk-forge %F
+Icon=zmk-forge
+Terminal=false
+Categories=Development;Utility;HardwareSettings;
+Keywords=zmk;keyboard;keymap;firmware;uf2;studio;
+StartupWMClass=zmk-forge
