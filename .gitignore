@@ -1,0 +1,23 @@
+# Rust / Cargo build artifacts
+/target
+**/*.rs.bk
+Cargo.lock.bak
+
+# Firmware build outputs
+*.uf2
+*.bin
+*.hex
+*.elf
+.zmk-forge/
+
+# Environment & secrets
+.env
+.env.*
+
+# Editor / OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/

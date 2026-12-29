@@ -1,0 +1,18 @@
+[package]
+name = "zmk-build"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Multi-backend ZMK firmware compilation (Docker/Podman, local west, GitHub Actions) and safe Git helpers."
+
+[dependencies]
+zmk-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
+zip.workspace = true

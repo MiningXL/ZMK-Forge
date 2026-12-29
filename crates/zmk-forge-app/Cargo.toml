@@ -1,0 +1,26 @@
+[package]
+name = "zmk-forge-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Native egui/eframe desktop GUI for ZMK Forge: visual keymap editor, compiler, flasher, and ZMK Studio client."
+
+[[bin]]
+name = "zmk-forge"
+path = "src/main.rs"
+
+[dependencies]
+zmk-core.workspace = true
+zmk-build.workspace = true
+zmk-flash.workspace = true
+zmk-studio.workspace = true
+eframe.workspace = true
+egui.workspace = true
+egui_extras.workspace = true
+rfd.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
