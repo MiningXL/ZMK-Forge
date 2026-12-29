@@ -24,10 +24,11 @@ zmk-studio = { path = "crates/zmk-studio" }
 eframe = { version = "0.38.1", default-features = false, features = ["glow", "default_fonts", "accesskit", "wayland", "x11", "persistence"] }
 egui = "0.38.1"
 egui_extras = "0.38.1"
-zmk-studio-api = { version = "0.6.1", features = ["ble"] }
+zmk-studio-api = "0.6.1"
 serialport = "4.10"
 btleplug = "0.13"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync"] }
+futures = "0.3"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
