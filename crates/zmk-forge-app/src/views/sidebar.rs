@@ -123,10 +123,10 @@ fn show_layers_section(app: &mut ZmkForgeApp, ui: &mut Ui, pal: &AppPalette) {
                         if ui.small_button("Ren").clicked() {
                             action_rename = Some((*idx, title.clone()));
                         }
-                        if *idx > 0 && ui.small_button("↑").clicked() {
+                        if *idx > 0 && ui.small_button("Up").clicked() {
                             action_move = Some((*idx, idx - 1));
                         }
-                        if *idx + 1 < layer_items.len() && ui.small_button("↓").clicked() {
+                        if *idx + 1 < layer_items.len() && ui.small_button("Dn").clicked() {
                             action_move = Some((*idx, idx + 1));
                         }
                         if layer_items.len() > 1 && ui.small_button("Del").clicked() {

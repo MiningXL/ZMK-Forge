@@ -114,13 +114,13 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
                                 .font(egui::TextStyle::Monospace)
                                 .desired_width(180.0),
                         );
-                        if i > 0 && ui.small_button("↑").clicked() {
+                        if i > 0 && ui.small_button("Up").clicked() {
                             move_up = Some(i);
                         }
-                        if i + 1 < len && ui.small_button("↓").clicked() {
+                        if i + 1 < len && ui.small_button("Dn").clicked() {
                             move_down = Some(i);
                         }
-                        if ui.small_button("×").clicked() {
+                        if ui.small_button("X").clicked() {
                             remove = Some(i);
                         }
                     });

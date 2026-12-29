@@ -210,7 +210,7 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
                     .color(pal.success),
                 );
             }
-            if ui.button("Send to Flasher →").clicked() {
+            if ui.button("Send to Flasher ->").clicked() {
                 app.rebuild_split_flash_plan();
                 app.poll_hardware_devices();
                 app.active_tab = ActiveTab::Flash;

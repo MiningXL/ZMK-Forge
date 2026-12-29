@@ -35,7 +35,7 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
                 app.canvas_fit_pending_frames = 0;
             }
             ui.label(format!("{:.0}%", app.canvas_zoom * 100.0));
-            if ui.small_button("−").clicked() {
+            if ui.small_button("-").clicked() {
                 app.canvas_zoom = (app.canvas_zoom / 1.15).max(0.35);
                 app.canvas_user_transformed = true;
                 app.canvas_fit_pending_frames = 0;
@@ -290,7 +290,7 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
                 .get(app.active_layer)
                 .and_then(|l| l.bindings.get(idx))
                 .map(Binding::to_dts)
-                .unwrap_or_else(|| "—".into());
+                .unwrap_or_else(|| "-".into());
             format!("Key #{idx}: {binding_str}")
         } else {
             format!("Key #{idx}")

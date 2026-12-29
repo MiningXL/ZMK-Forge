@@ -111,7 +111,7 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
                     Err(e) => app.toast(format!("Push failed: {e}"), true),
                 }
             }
-            if ui.button("Actions Build →").clicked() {
+            if ui.button("Actions Build ->").clicked() {
                 app.build_backend = zmk_build::BuildBackendKind::GitHubActions;
                 app.active_tab = ActiveTab::Build;
             }

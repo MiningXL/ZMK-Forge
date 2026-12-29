@@ -106,7 +106,7 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
         if ui
             .add_enabled(
                 app.repo.as_ref().and_then(|r| r.keymap.as_ref()).is_some(),
-                egui::Button::new("Export Live Studio Keymap → Local .keymap"),
+                egui::Button::new("Export Live Studio Keymap -> Local .keymap"),
             )
             .clicked()
         {

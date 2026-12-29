@@ -43,7 +43,7 @@ pub fn show(app: &mut ZmkForgeApp, ui: &mut Ui) {
                 if ui
                     .selectable_label(
                         selected,
-                        format!("{}  [{}] → {}", c.name, pos.join(","), c.binding.to_dts()),
+                        format!("{}  [{}] -> {}", c.name, pos.join(","), c.binding.to_dts()),
                     )
                     .clicked()
                 {

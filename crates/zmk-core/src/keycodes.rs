@@ -399,10 +399,16 @@ pub const KEYCODES: &[KeycodeSpec] = &[
     k("DEL", "Del", "Delete", KeyCategory::Navigation, 0x4C),
     k("END", "End", "End", KeyCategory::Navigation, 0x4D),
     k("PG_DN", "PgDn", "Page Down", KeyCategory::Navigation, 0x4E),
-    k("RIGHT", "→", "Right Arrow", KeyCategory::Navigation, 0x4F),
-    k("LEFT", "←", "Left Arrow", KeyCategory::Navigation, 0x50),
-    k("DOWN", "↓", "Down Arrow", KeyCategory::Navigation, 0x51),
-    k("UP", "↑", "Up Arrow", KeyCategory::Navigation, 0x52),
+    k(
+        "RIGHT",
+        "Right",
+        "Right Arrow",
+        KeyCategory::Navigation,
+        0x4F,
+    ),
+    k("LEFT", "Left", "Left Arrow", KeyCategory::Navigation, 0x50),
+    k("DOWN", "Down", "Down Arrow", KeyCategory::Navigation, 0x51),
+    k("UP", "Up", "Up Arrow", KeyCategory::Navigation, 0x52),
     // Modifiers
     k(
         "LCTRL",
@@ -628,8 +634,8 @@ pub fn short_keycode_label(code: &str) -> String {
 pub fn format_binding_legend(binding: &Binding, doc: &KeymapDoc) -> (String, Option<String>) {
     let beh = binding.behavior.as_str();
     match beh {
-        "trans" => ("▽".to_string(), None),
-        "none" => ("×".to_string(), None),
+        "trans" => ("---".to_string(), None),
+        "none" => ("None".to_string(), None),
         "kp" => {
             let key = binding
                 .params
