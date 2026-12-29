@@ -1,0 +1,13 @@
+pub mod behaviors;
+pub mod build_panel;
+pub mod canvas;
+pub mod combos;
+pub mod flash_panel;
+pub mod git_panel;
+pub mod inspector;
+pub mod kconfig;
+pub mod macros;
+pub mod raw_editor;
+pub mod sidebar;
+pub mod studio_panel;
+pub mod top_bar;
