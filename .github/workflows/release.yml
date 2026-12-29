@@ -16,13 +16,14 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  GIT_DEFAULT_HASH: sha256
 
 jobs:
   appimage-linux:
     name: Build Linux AppImage (x86_64)
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Install Linux native & AppImage dependencies
         run: |
