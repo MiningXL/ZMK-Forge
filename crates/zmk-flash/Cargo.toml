@@ -14,4 +14,3 @@ serde.workspace = true
 serde_json.workspace = true
 serialport.workspace = true
 thiserror.workspace = true
-tracing.workspace = true
